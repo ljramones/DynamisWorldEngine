@@ -1,5 +1,9 @@
 package org.dynamisengine.worldengine.samples.content;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.dynamisengine.assetpipeline.api.CookProfile;
 import org.dynamisengine.assetpipeline.api.mesh.MeshCookRequest;
 import org.dynamisengine.assetpipeline.api.mesh.MeshCookResult;
@@ -15,11 +19,6 @@ import org.dynamisengine.worldengine.samples.content.upload.FakeMeshUploadServic
 import org.dynamisengine.worldengine.samples.render.FakeEngineRuntime;
 import org.dynamisengine.worldengine.samples.render.SceneGraphToLightEngineAdapter;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ContentDmeshEndToEndSpikeTest {
 

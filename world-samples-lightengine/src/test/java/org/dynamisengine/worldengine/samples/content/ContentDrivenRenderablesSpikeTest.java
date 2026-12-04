@@ -1,5 +1,7 @@
 package org.dynamisengine.worldengine.samples.content;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.dynamisengine.content.api.id.AssetId;
 import org.dynamisengine.content.api.id.AssetType;
 import org.dynamisengine.content.api.id.AssetTypes;
@@ -19,8 +21,6 @@ import org.dynamisengine.worldengine.samples.content.upload.FakeMeshUploadServic
 import org.dynamisengine.worldengine.samples.render.FakeEngineRuntime;
 import org.dynamisengine.worldengine.samples.render.SceneGraphToLightEngineAdapter;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ContentDrivenRenderablesSpikeTest {
 

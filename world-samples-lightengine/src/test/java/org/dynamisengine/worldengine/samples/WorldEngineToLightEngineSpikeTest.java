@@ -1,5 +1,9 @@
 package org.dynamisengine.worldengine.samples;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.dynamisengine.ecs.api.world.World;
+import org.dynamisengine.scenegraph.api.SceneGraph;
 import org.dynamisengine.scenegraph.core.DefaultSceneGraph;
 import org.dynamisengine.worldengine.api.config.WorldConfig;
 import org.dynamisengine.worldengine.runtime.DefaultWorldTickRunner;
@@ -8,8 +12,6 @@ import org.dynamisengine.worldengine.runtime.session.DefaultWorldBootstrapper;
 import org.dynamisengine.worldengine.samples.render.FakeEngineRuntime;
 import org.dynamisengine.worldengine.samples.render.SceneGraphToLightEngineAdapter;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WorldEngineToLightEngineSpikeTest {
 
@@ -20,10 +22,10 @@ class WorldEngineToLightEngineSpikeTest {
         var bootstrapper = new DefaultWorldBootstrapper(registry);
         var ctx = bootstrapper.newGame(config);
 
-        WorldEngineSpineSample.populateWorld(ctx.world(), 3);
+        WorldEngineSpineSample.populateWorld(ctx.service(World.class), 3);
         new DefaultWorldTickRunner(new DefaultWorldProjector()).runTick(ctx, config.initialTick() + 1);
 
-        var batched = ((DefaultSceneGraph) ctx.sceneGraph()).extractBatched();
+        var batched = ((DefaultSceneGraph) ctx.service(SceneGraph.class)).extractBatched();
         assertEquals(1, batched.batches().size());
         assertEquals(3, WorldEngineSpineSample.totalInstances(batched));
 

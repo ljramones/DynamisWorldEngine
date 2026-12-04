@@ -1,8 +1,16 @@
 package org.dynamisengine.worldengine.runtime.session;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.List;
 import org.dynamisengine.content.api.AssetManager;
-import org.dynamisengine.content.runtime.ContentRuntime;
 import org.dynamisengine.content.core.manifest.AssetManifestBuilder;
+import org.dynamisengine.content.runtime.ContentRuntime;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.ecs.api.world.World;
 import org.dynamisengine.scenegraph.api.SceneGraph;
 import org.dynamisengine.scenegraph.core.DefaultSceneGraph;
 import org.dynamisengine.session.api.SessionManager;
@@ -12,16 +20,8 @@ import org.dynamisengine.session.api.model.SaveGame;
 import org.dynamisengine.session.api.model.SaveMetadata;
 import org.dynamisengine.session.core.codec.DefaultCodecRegistry;
 import org.dynamisengine.session.runtime.DefaultSessionManager;
-import org.dynamisengine.worldengine.api.WorldContext;
 import org.dynamisengine.worldengine.api.config.WorldConfig;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultWorldBootstrapperTest {
 
@@ -30,20 +30,20 @@ class DefaultWorldBootstrapperTest {
     @Test
     void newGameCreatesValidContext() {
         var bootstrapper = createBootstrapper();
-        WorldContext ctx = bootstrapper.newGame(CONFIG);
+        InitContext ctx = bootstrapper.newGame(CONFIG);
 
-        assertNotNull(ctx.assets(), "assets should not be null");
-        assertNotNull(ctx.session(), "session should not be null");
-        assertNotNull(ctx.world(), "world should not be null");
-        assertNotNull(ctx.sceneGraph(), "sceneGraph should not be null");
+        assertNotNull(ctx.service(AssetManager.class), "assets should not be null");
+        assertNotNull(ctx.service(SessionManager.class), "session should not be null");
+        assertNotNull(ctx.service(World.class), "world should not be null");
+        assertNotNull(ctx.service(SceneGraph.class), "sceneGraph should not be null");
     }
 
     @Test
     void newGameWorldIsEmpty() {
         var bootstrapper = createBootstrapper();
-        WorldContext ctx = bootstrapper.newGame(CONFIG);
+        InitContext ctx = bootstrapper.newGame(CONFIG);
 
-        assertTrue(ctx.world().entities().isEmpty(), "New game world should have no entities");
+        assertTrue(ctx.service(World.class).entities().isEmpty(), "New game world should have no entities");
     }
 
     @Test
@@ -72,8 +72,8 @@ class DefaultWorldBootstrapperTest {
         var bootstrapper = new DefaultWorldBootstrapper(assets, session, registry, DefaultSceneGraph::new);
 
         // Create a game, add an entity, save it
-        WorldContext created = bootstrapper.newGame(CONFIG);
-        created.world().createEntity();
+        InitContext created = bootstrapper.newGame(CONFIG);
+        created.service(World.class).createEntity();
 
         Path slot = java.nio.file.Files.createTempFile("test-slot", ".dat");
         slot.toFile().deleteOnExit();
@@ -82,12 +82,12 @@ class DefaultWorldBootstrapperTest {
                 new SaveMetadata(CONFIG.saveFormatVersion(), CONFIG.buildVersion(),
                         System.currentTimeMillis(), CONFIG.initialTick(), "test"),
                 new EcsSnapshot(List.of()));
-        session.save(slot, created.world(), save, registry);
+        session.save(slot, created.service(World.class), save, registry);
 
         // Load and verify
-        WorldContext loaded = bootstrapper.loadGame(CONFIG, slot);
-        assertNotNull(loaded.world());
-        assertNotNull(loaded.sceneGraph());
+        InitContext loaded = bootstrapper.loadGame(CONFIG, slot);
+        assertNotNull(loaded.service(World.class));
+        assertNotNull(loaded.service(SceneGraph.class));
     }
 
     @Test

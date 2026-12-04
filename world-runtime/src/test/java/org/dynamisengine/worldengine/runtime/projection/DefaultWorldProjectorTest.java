@@ -1,29 +1,34 @@
 package org.dynamisengine.worldengine.runtime.projection;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
 import org.dynamisengine.content.api.AssetManager;
-import org.dynamisengine.content.runtime.ContentRuntime;
 import org.dynamisengine.content.core.manifest.AssetManifestBuilder;
+import org.dynamisengine.content.runtime.ContentRuntime;
+import org.dynamisengine.core.config.DynamisConfig;
 import org.dynamisengine.core.entity.EntityId;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.ecs.api.world.World;
 import org.dynamisengine.ecs.api.world.WorldTick;
 import org.dynamisengine.ecs.core.DefaultWorld;
+import org.dynamisengine.scenegraph.api.SceneGraph;
 import org.dynamisengine.scenegraph.core.DefaultSceneGraph;
+import org.dynamisengine.session.api.SessionManager;
 import org.dynamisengine.session.runtime.DefaultSessionManager;
-import org.dynamisengine.worldengine.api.WorldContext;
 import org.dynamisengine.worldengine.runtime.projection.components.BoundsSphereComponent;
 import org.dynamisengine.worldengine.runtime.projection.components.RenderableComponent;
 import org.dynamisengine.worldengine.runtime.projection.components.TranslationComponent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 class DefaultWorldProjectorTest {
 
     private DefaultWorld world;
     private DefaultSceneGraph sceneGraph;
-    private WorldContext ctx;
+    private InitContext ctx;
     private DefaultWorldProjector projector;
 
     @BeforeEach
@@ -34,7 +39,8 @@ class DefaultWorldProjectorTest {
                 .manifest(new AssetManifestBuilder().build())
                 .build()
                 .assets();
-        ctx = new WorldContext(assets, new DefaultSessionManager(), world, sceneGraph);
+        ctx = new InitContext(DynamisConfig.empty(), Map.of(AssetManager.class, assets,
+                SessionManager.class, new DefaultSessionManager(), World.class, world, SceneGraph.class, sceneGraph));
         projector = new DefaultWorldProjector();
     }
 

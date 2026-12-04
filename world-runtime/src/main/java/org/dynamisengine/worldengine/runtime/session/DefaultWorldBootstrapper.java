@@ -1,8 +1,14 @@
 package org.dynamisengine.worldengine.runtime.session;
 
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Supplier;
 import org.dynamisengine.content.api.AssetManager;
-import org.dynamisengine.content.runtime.ContentRuntime;
 import org.dynamisengine.content.core.manifest.AssetManifestBuilder;
+import org.dynamisengine.content.runtime.ContentRuntime;
+import org.dynamisengine.core.config.DynamisConfig;
+import org.dynamisengine.core.lifecycle.InitContext;
 import org.dynamisengine.ecs.api.world.World;
 import org.dynamisengine.scenegraph.api.SceneGraph;
 import org.dynamisengine.scenegraph.core.DefaultSceneGraph;
@@ -10,13 +16,8 @@ import org.dynamisengine.session.api.SessionManager;
 import org.dynamisengine.session.api.codec.CodecRegistry;
 import org.dynamisengine.session.core.codec.DefaultCodecRegistry;
 import org.dynamisengine.session.runtime.DefaultSessionManager;
-import org.dynamisengine.worldengine.api.WorldContext;
 import org.dynamisengine.worldengine.api.config.WorldConfig;
 import org.dynamisengine.worldengine.api.lifecycle.WorldBootstrapper;
-
-import java.nio.file.Path;
-import java.util.Objects;
-import java.util.function.Supplier;
 
 public final class DefaultWorldBootstrapper implements WorldBootstrapper {
 
@@ -46,19 +47,25 @@ public final class DefaultWorldBootstrapper implements WorldBootstrapper {
     }
 
     @Override
-    public WorldContext newGame(WorldConfig config) {
+    public InitContext newGame(WorldConfig config) {
         Objects.requireNonNull(config, "config");
         World world = session.newGame();
-        return new WorldContext(assets, session, world, sceneGraphFactory.get());
+        return createContext(world);
     }
 
     @Override
-    public WorldContext loadGame(WorldConfig config, Path slotFile) {
+    public InitContext loadGame(WorldConfig config, Path slotFile) {
         Objects.requireNonNull(config, "config");
         Objects.requireNonNull(slotFile, "slotFile");
 
         World world = session.load(slotFile, codecRegistry);
-        return new WorldContext(assets, session, world, sceneGraphFactory.get());
+        return createContext(world);
+    }
+
+    private InitContext createContext(World world) {
+        return new InitContext(DynamisConfig.empty(), Map.of(
+                AssetManager.class, assets, SessionManager.class, session,
+                World.class, world, SceneGraph.class, sceneGraphFactory.get()));
     }
 
     private static AssetManager defaultAssets() {

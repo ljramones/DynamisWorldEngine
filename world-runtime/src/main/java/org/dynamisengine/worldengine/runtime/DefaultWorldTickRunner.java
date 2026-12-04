@@ -1,11 +1,11 @@
 package org.dynamisengine.worldengine.runtime;
 
+import java.util.Objects;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.ecs.api.world.World;
 import org.dynamisengine.ecs.api.world.WorldTick;
-import org.dynamisengine.worldengine.api.WorldContext;
 import org.dynamisengine.worldengine.api.lifecycle.WorldProjector;
 import org.dynamisengine.worldengine.api.lifecycle.WorldTickRunner;
-
-import java.util.Objects;
 
 public final class DefaultWorldTickRunner implements WorldTickRunner {
 
@@ -16,11 +16,11 @@ public final class DefaultWorldTickRunner implements WorldTickRunner {
     }
 
     @Override
-    public void runTick(WorldContext ctx, long tick) {
+    public void runTick(InitContext ctx, long tick) {
         Objects.requireNonNull(ctx, "ctx");
 
-        ctx.world().beginTick(new WorldTick(tick));
+        ctx.service(World.class).beginTick(new WorldTick(tick));
         projector.project(ctx);
-        ctx.world().endTick();
+        ctx.service(World.class).endTick();
     }
 }

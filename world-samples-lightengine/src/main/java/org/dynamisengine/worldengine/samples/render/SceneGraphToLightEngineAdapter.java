@@ -1,17 +1,16 @@
 package org.dynamisengine.worldengine.samples.render;
 
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import org.dynamisengine.light.api.error.EngineException;
 import org.dynamisengine.light.api.runtime.EngineRuntime;
 import org.dynamisengine.scenegraph.api.extract.BatchedRenderScene;
 import org.dynamisengine.scenegraph.api.extract.InstanceBatch;
 import org.dynamisengine.scenegraph.api.extract.RenderKey;
 import org.dynamisengine.vectrix.core.Matrix4f;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 
 public final class SceneGraphToLightEngineAdapter {
 

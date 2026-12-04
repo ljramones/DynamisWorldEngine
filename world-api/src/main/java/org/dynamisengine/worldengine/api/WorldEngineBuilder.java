@@ -1,11 +1,11 @@
 package org.dynamisengine.worldengine.api;
 
+import java.util.Objects;
+import org.dynamisengine.core.lifecycle.DynamisSubsystem;
 import org.dynamisengine.worldengine.api.config.WorldConfig;
 import org.dynamisengine.worldengine.api.lifecycle.WorldBootstrapper;
 import org.dynamisengine.worldengine.api.lifecycle.WorldProjector;
 import org.dynamisengine.worldengine.api.lifecycle.WorldTickRunner;
-
-import java.util.Objects;
 
 /**
  * Configures and launches a WorldEngine.
@@ -37,7 +37,7 @@ public final class WorldEngineBuilder {
     private int tickRate = 60;
     private boolean headless = false;
     private boolean testMode = false;
-    private final java.util.List<Object> subsystems = new java.util.ArrayList<>();
+    private final java.util.List<DynamisSubsystem> subsystems = new java.util.ArrayList<>();
 
     WorldEngineBuilder() {}
 
@@ -93,10 +93,9 @@ public final class WorldEngineBuilder {
 
     /**
      * Register an engine subsystem (advanced use).
-     * The object must implement the runtime's WorldSubsystem interface.
      * Subsystems are initialized in dependency order before app.initialize().
      */
-    public WorldEngineBuilder subsystem(Object subsystem) {
+    public WorldEngineBuilder subsystem(DynamisSubsystem subsystem) {
         subsystems.add(java.util.Objects.requireNonNull(subsystem, "subsystem"));
         return this;
     }
@@ -136,8 +135,8 @@ public final class WorldEngineBuilder {
     /** @return true if test mode is enabled */
     public boolean isTestMode() { return testMode; }
 
-    /** @return registered subsystem objects (cast to WorldSubsystem in runtime) */
-    public java.util.List<Object> subsystems() { return java.util.List.copyOf(subsystems); }
+    /** @return subsystems in registration order */
+    public java.util.List<DynamisSubsystem> subsystems() { return java.util.List.copyOf(subsystems); }
 
     /**
      * Build and immediately run. Blocks until the engine stops.

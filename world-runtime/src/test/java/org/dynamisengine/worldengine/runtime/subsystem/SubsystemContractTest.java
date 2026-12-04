@@ -1,16 +1,17 @@
 package org.dynamisengine.worldengine.runtime.subsystem;
 
-import org.dynamisengine.worldengine.api.WorldContext;
-import org.dynamisengine.worldengine.api.lifecycle.DynamisInitException;
-import org.dynamisengine.worldengine.api.lifecycle.DynamisTickException;
-import org.dynamisengine.worldengine.api.lifecycle.DynamisShutdownException;
-import org.dynamisengine.worldengine.api.telemetry.SubsystemHealth;
-import org.dynamisengine.worldengine.api.telemetry.SubsystemTelemetry;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.dynamisengine.core.lifecycle.DynamisInitException;
+import org.dynamisengine.core.lifecycle.DynamisShutdownException;
+import org.dynamisengine.core.lifecycle.DynamisSubsystem;
+import org.dynamisengine.core.lifecycle.DynamisTickException;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.core.lifecycle.SubsystemHealth;
+import org.dynamisengine.core.lifecycle.SubsystemTelemetry;
+import org.dynamisengine.core.lifecycle.TickContext;
+import org.junit.jupiter.api.Test;
 
 class SubsystemContractTest {
 
@@ -22,15 +23,15 @@ class SubsystemContractTest {
         var order = new ArrayList<String>();
 
         registry.register(new StubSubsystem("B", Set.of("A")) {
-            @Override public void initialize(WorldContext ctx) { order.add("B"); }
+            @Override public void initialize(InitContext ctx) { order.add("B"); }
         });
         registry.register(new StubSubsystem("A", Set.of()) {
-            @Override public void initialize(WorldContext ctx) { order.add("A"); }
+            @Override public void initialize(InitContext ctx) { order.add("A"); }
         });
 
-        List<WorldSubsystem> ordered = registry.ordered();
-        assertEquals("A", ordered.get(0).name());
-        assertEquals("B", ordered.get(1).name());
+        List<DynamisSubsystem> ordered = registry.ordered();
+        assertEquals("A", ordered.get(0).subsystemName());
+        assertEquals("B", ordered.get(1).subsystemName());
     }
 
     @Test
@@ -40,10 +41,10 @@ class SubsystemContractTest {
         registry.register(new StubSubsystem("A", Set.of()));
         registry.register(new StubSubsystem("B", Set.of("A")));
 
-        List<WorldSubsystem> ordered = registry.ordered();
-        assertEquals("A", ordered.get(0).name());
-        assertEquals("B", ordered.get(1).name());
-        assertEquals("C", ordered.get(2).name());
+        List<DynamisSubsystem> ordered = registry.ordered();
+        assertEquals("A", ordered.get(0).subsystemName());
+        assertEquals("B", ordered.get(1).subsystemName());
+        assertEquals("C", ordered.get(2).subsystemName());
     }
 
     @Test
@@ -69,9 +70,9 @@ class SubsystemContractTest {
         registry.register(new StubSubsystem("A", Set.of()));
         registry.register(new StubSubsystem("B", Set.of("A")));
 
-        List<WorldSubsystem> reversed = registry.reverseOrdered();
-        assertEquals("B", reversed.get(0).name());
-        assertEquals("A", reversed.get(1).name());
+        List<DynamisSubsystem> reversed = registry.reverseOrdered();
+        assertEquals("B", reversed.get(0).subsystemName());
+        assertEquals("A", reversed.get(1).subsystemName());
     }
 
     @Test
@@ -90,16 +91,16 @@ class SubsystemContractTest {
         var events = new ArrayList<String>();
 
         registry.register(new StubSubsystem("Core", Set.of()) {
-            @Override public void initialize(WorldContext ctx) { events.add("Core.init"); }
+            @Override public void initialize(InitContext ctx) { events.add("Core.init"); }
             @Override public void start() { events.add("Core.start"); }
-            @Override public void tick(long t, float dt) { events.add("Core.tick"); }
+            @Override public void tick(TickContext context) { events.add("Core.tick"); }
             @Override public void stop() { events.add("Core.stop"); }
             @Override public void shutdown() { events.add("Core.shutdown"); }
         });
         registry.register(new StubSubsystem("Audio", Set.of("Core")) {
-            @Override public void initialize(WorldContext ctx) { events.add("Audio.init"); }
+            @Override public void initialize(InitContext ctx) { events.add("Audio.init"); }
             @Override public void start() { events.add("Audio.start"); }
-            @Override public void tick(long t, float dt) { events.add("Audio.tick"); }
+            @Override public void tick(TickContext context) { events.add("Audio.tick"); }
             @Override public void stop() { events.add("Audio.stop"); }
             @Override public void shutdown() { events.add("Audio.shutdown"); }
         });
@@ -107,7 +108,7 @@ class SubsystemContractTest {
         var coordinator = new SubsystemCoordinator(registry);
         coordinator.initializeAll(null);
         coordinator.startAll();
-        coordinator.tickAll(1, 0.016f);
+        coordinator.tickAll(TickContext.of(1, 0.016f, 0.016f));
         coordinator.stopAll();
         coordinator.shutdownAll();
 
@@ -126,7 +127,7 @@ class SubsystemContractTest {
     void initFailurePropagates() {
         var registry = new SubsystemRegistry();
         registry.register(new StubSubsystem("Broken", Set.of()) {
-            @Override public void initialize(WorldContext ctx) throws DynamisInitException {
+            @Override public void initialize(InitContext ctx) throws DynamisInitException {
                 throw new DynamisInitException("Broken", "test failure", null);
             }
         });
@@ -141,19 +142,19 @@ class SubsystemContractTest {
         var ticked = new boolean[]{false};
 
         registry.register(new StubSubsystem("Flaky", Set.of()) {
-            @Override public void tick(long t, float dt) throws DynamisTickException {
-                throw new DynamisTickException("Flaky", t, new RuntimeException("oops"));
+            @Override public void tick(TickContext context) throws DynamisTickException {
+                throw new DynamisTickException("Flaky", context.tickNumber(), new RuntimeException("oops"));
             }
         });
         registry.register(new StubSubsystem("Stable", Set.of()) {
-            @Override public void tick(long t, float dt) { ticked[0] = true; }
+            @Override public void tick(TickContext context) { ticked[0] = true; }
         });
 
         var coordinator = new SubsystemCoordinator(registry);
         coordinator.initializeAll(null);
 
         // DynamisTickException is recoverable by default — coordinator should continue
-        coordinator.tickAll(1, 0.016f);
+        coordinator.tickAll(TickContext.of(1, 0.016f, 0.016f));
         assertTrue(ticked[0], "Stable subsystem should still tick after Flaky's recoverable error");
     }
 
@@ -220,7 +221,7 @@ class SubsystemContractTest {
 
     // -- Stub subsystem -------------------------------------------------------
 
-    private static class StubSubsystem implements WorldSubsystem {
+    private static class StubSubsystem implements DynamisSubsystem {
         private final String name;
         private final Set<String> deps;
 
@@ -229,11 +230,11 @@ class SubsystemContractTest {
             this.deps = deps;
         }
 
-        @Override public String name() { return name; }
+        @Override public String subsystemName() { return name; }
         @Override public Set<String> dependencies() { return deps; }
-        @Override public void initialize(WorldContext ctx) throws DynamisInitException {}
+        @Override public void initialize(InitContext ctx) throws DynamisInitException {}
         @Override public void start() throws DynamisInitException {}
-        @Override public void tick(long tick, float dt) throws DynamisTickException {}
+        @Override public void tick(TickContext context) throws DynamisTickException {}
         @Override public void stop() throws DynamisShutdownException {}
         @Override public void shutdown() throws DynamisShutdownException {}
         @Override public SubsystemHealth health() {
