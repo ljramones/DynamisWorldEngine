@@ -81,3 +81,7 @@ Your Game
 ## License
 
 Apache 2.0 — see [LICENSE](LICENSE) for details.
+
+## Renderer integration
+
+The three renderer integration tests and the SceneGraph renderer adapter live in `world-samples-lightengine`. The default reactor runs the other `world-samples` tests. The opt-in `lightengine` Maven profile awaits the rewritten renderer’s API bundle. The integration will be updated against that bundle. Default builds and CI leave the profile inactive.

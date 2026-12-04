@@ -1,16 +1,17 @@
 package org.dynamisengine.worldengine.runtime.subsystem;
 
-import org.dynamisengine.worldengine.api.WorldContext;
-import org.dynamisengine.worldengine.api.lifecycle.DynamisInitException;
-import org.dynamisengine.worldengine.api.lifecycle.DynamisShutdownException;
-import org.dynamisengine.worldengine.api.lifecycle.DynamisTickException;
-import org.dynamisengine.worldengine.api.telemetry.SubsystemHealth;
-import org.dynamisengine.worldengine.api.telemetry.SubsystemTelemetry;
-
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.dynamisengine.core.lifecycle.DynamisInitException;
+import org.dynamisengine.core.lifecycle.DynamisShutdownException;
+import org.dynamisengine.core.lifecycle.DynamisSubsystem;
+import org.dynamisengine.core.lifecycle.DynamisTickException;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.core.lifecycle.SubsystemHealth;
+import org.dynamisengine.core.lifecycle.SubsystemTelemetry;
+import org.dynamisengine.core.lifecycle.TickContext;
 
 /**
  * Coordinates lifecycle and telemetry across registered subsystems.
@@ -33,8 +34,8 @@ public final class SubsystemCoordinator {
             System.getLogger(SubsystemCoordinator.class.getName());
 
     private final SubsystemRegistry registry;
-    private List<WorldSubsystem> initOrder;
-    private List<WorldSubsystem> shutdownOrder;
+    private List<DynamisSubsystem> initOrder;
+    private List<DynamisSubsystem> shutdownOrder;
 
     public SubsystemCoordinator(SubsystemRegistry registry) {
         this.registry = registry;
@@ -44,12 +45,12 @@ public final class SubsystemCoordinator {
      * Initialize all subsystems in dependency order.
      * Throws DynamisInitException if any subsystem fails.
      */
-    public void initializeAll(WorldContext context) throws DynamisInitException {
+    public void initializeAll(InitContext context) throws DynamisInitException {
         initOrder = registry.ordered();
         shutdownOrder = registry.reverseOrdered();
 
-        for (WorldSubsystem sub : initOrder) {
-            LOG.log(System.Logger.Level.INFO, "Initializing subsystem: {0}", sub.name());
+        for (DynamisSubsystem sub : initOrder) {
+            LOG.log(System.Logger.Level.INFO, "Initializing subsystem: {0}", sub.subsystemName());
             sub.initialize(context);
         }
     }
@@ -58,8 +59,8 @@ public final class SubsystemCoordinator {
      * Start all subsystems (after initialization) in dependency order.
      */
     public void startAll() throws DynamisInitException {
-        for (WorldSubsystem sub : initOrder) {
-            LOG.log(System.Logger.Level.DEBUG, "Starting subsystem: {0}", sub.name());
+        for (DynamisSubsystem sub : initOrder) {
+            LOG.log(System.Logger.Level.DEBUG, "Starting subsystem: {0}", sub.subsystemName());
             sub.start();
         }
     }
@@ -74,30 +75,30 @@ public final class SubsystemCoordinator {
      * Tick all subsystems in dependency order with per-system timing capture.
      * Recoverable exceptions are logged; non-recoverable propagate.
      */
-    public void tickAll(long tick, float deltaSeconds) throws DynamisTickException {
+    public void tickAll(TickContext context) throws DynamisTickException {
         lastSystemTimings.clear();
         double frameTotal = 0;
         double maxTime = 0;
         String dominant = "";
 
-        for (WorldSubsystem sub : initOrder) {
+        for (DynamisSubsystem sub : initOrder) {
             long sysStart = System.nanoTime();
             try {
-                sub.tick(tick, deltaSeconds);
+                sub.tick(context);
             } catch (DynamisTickException e) {
                 if (e.isRecoverable()) {
                     LOG.log(System.Logger.Level.WARNING,
-                            "Recoverable tick error in {0}: {1}", sub.name(), e.getMessage());
+                            "Recoverable tick error in {0}: {1}", sub.subsystemName(), e.getMessage());
                 } else {
                     throw e;
                 }
             } finally {
                 double sysMs = (System.nanoTime() - sysStart) / 1_000_000.0;
-                lastSystemTimings.put(sub.name(), sysMs);
+                lastSystemTimings.put(sub.subsystemName(), sysMs);
                 frameTotal += sysMs;
                 if (sysMs > maxTime) {
                     maxTime = sysMs;
-                    dominant = sub.name();
+                    dominant = sub.subsystemName();
                 }
             }
         }
@@ -132,16 +133,16 @@ public final class SubsystemCoordinator {
      * Errors are logged but don't prevent other subsystems from stopping.
      */
     public void stopAll() {
-        for (WorldSubsystem sub : shutdownOrder) {
+        for (DynamisSubsystem sub : shutdownOrder) {
             try {
-                LOG.log(System.Logger.Level.DEBUG, "Stopping subsystem: {0}", sub.name());
+                LOG.log(System.Logger.Level.DEBUG, "Stopping subsystem: {0}", sub.subsystemName());
                 sub.stop();
             } catch (DynamisShutdownException e) {
                 LOG.log(System.Logger.Level.WARNING,
-                        "Error stopping {0}: {1}", sub.name(), e.getMessage());
+                        "Error stopping {0}: {1}", sub.subsystemName(), e.getMessage());
             } catch (Throwable t) {
                 LOG.log(System.Logger.Level.WARNING,
-                        "Unexpected error stopping " + sub.name() + ": " + t.getMessage(), t);
+                        "Unexpected error stopping " + sub.subsystemName() + ": " + t.getMessage(), t);
             }
         }
     }
@@ -151,16 +152,16 @@ public final class SubsystemCoordinator {
      * Errors are logged but don't prevent other subsystems from shutting down.
      */
     public void shutdownAll() {
-        for (WorldSubsystem sub : shutdownOrder) {
+        for (DynamisSubsystem sub : shutdownOrder) {
             try {
-                LOG.log(System.Logger.Level.DEBUG, "Shutting down subsystem: {0}", sub.name());
+                LOG.log(System.Logger.Level.DEBUG, "Shutting down subsystem: {0}", sub.subsystemName());
                 sub.shutdown();
             } catch (DynamisShutdownException e) {
                 LOG.log(System.Logger.Level.WARNING,
-                        "Error shutting down {0}: {1}", sub.name(), e.getMessage());
+                        "Error shutting down {0}: {1}", sub.subsystemName(), e.getMessage());
             } catch (Throwable t) {
                 LOG.log(System.Logger.Level.WARNING,
-                        "Unexpected error shutting down " + sub.name() + ": " + t.getMessage(), t);
+                        "Unexpected error shutting down " + sub.subsystemName() + ": " + t.getMessage(), t);
             }
         }
     }
@@ -171,10 +172,10 @@ public final class SubsystemCoordinator {
      */
     public Map<String, SubsystemTelemetry> telemetrySnapshot() {
         Map<String, SubsystemTelemetry> result = new LinkedHashMap<>();
-        for (WorldSubsystem sub : initOrder != null ? initOrder : List.<WorldSubsystem>of()) {
+        for (DynamisSubsystem sub : initOrder != null ? initOrder : List.<DynamisSubsystem>of()) {
             SubsystemHealth health = sub.health();
             Object detail = sub.captureTelemetry().orElse(null);
-            result.put(sub.name(), SubsystemTelemetry.of(health, detail));
+            result.put(sub.subsystemName(), SubsystemTelemetry.of(health, detail));
         }
         return result;
     }

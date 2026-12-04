@@ -1,8 +1,8 @@
 package org.dynamisengine.worldengine.api.lifecycle;
 
-import org.dynamisengine.worldengine.api.WorldContext;
+import org.dynamisengine.core.lifecycle.InitContext;
 
 public interface WorldTickRunner {
 
-    void runTick(WorldContext ctx, long tick);
+    void runTick(InitContext ctx, long tick);
 }

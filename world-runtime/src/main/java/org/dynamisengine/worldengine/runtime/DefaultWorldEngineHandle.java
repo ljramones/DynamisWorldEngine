@@ -1,16 +1,23 @@
 package org.dynamisengine.worldengine.runtime;
 
+import java.util.Objects;
+import org.dynamisengine.core.lifecycle.DynamisInitException;
+import org.dynamisengine.core.lifecycle.DynamisShutdownException;
+import org.dynamisengine.core.lifecycle.DynamisTickException;
+import org.dynamisengine.core.lifecycle.EngineTelemetry;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.core.lifecycle.SubsystemHealth;
+import org.dynamisengine.core.lifecycle.SubsystemTelemetry;
+import org.dynamisengine.core.lifecycle.TickContext;
+import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.WorldTelemetrySnapshot;
 import org.dynamisengine.worldengine.api.*;
 import org.dynamisengine.worldengine.api.config.WorldConfig;
 import org.dynamisengine.worldengine.api.lifecycle.*;
-import org.dynamisengine.worldengine.api.telemetry.*;
 import org.dynamisengine.worldengine.runtime.projection.DefaultWorldProjector;
 import org.dynamisengine.worldengine.runtime.session.DefaultWorldBootstrapper;
 import org.dynamisengine.worldengine.runtime.subsystem.SubsystemCoordinator;
 import org.dynamisengine.worldengine.runtime.subsystem.SubsystemRegistry;
-import org.dynamisengine.worldengine.runtime.subsystem.WorldSubsystem;
-
-import java.util.Objects;
 
 /**
  * Default runtime implementation of {@link WorldEngineHandle}.
@@ -71,14 +78,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
 
         // Register subsystems from builder
         SubsystemRegistry registry = new SubsystemRegistry();
-        for (Object sub : builder.subsystems()) {
-            if (sub instanceof WorldSubsystem ws) {
-                registry.register(ws);
-            } else {
-                LOG.log(System.Logger.Level.WARNING,
-                        "Ignoring non-WorldSubsystem object: {0}", sub.getClass().getName());
-            }
-        }
+        builder.subsystems().forEach(registry::register);
         this.coordinator = new SubsystemCoordinator(registry);
     }
 
@@ -94,8 +94,8 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
             state = WorldEngineState.INITIALIZING;
             LOG.log(System.Logger.Level.INFO, "WorldEngine initializing...");
 
-            // Bootstrap the world (creates WorldContext with ECS, session, content, scene)
-            WorldContext worldContext = bootstrapper.newGame(config);
+            // Bootstrap the world (creates InitContext with ECS, session, content, scene)
+            InitContext worldContext = bootstrapper.newGame(config);
 
             // Initialize and start registered subsystems in dependency order
             coordinator.initializeAll(worldContext);
@@ -173,7 +173,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
 
     // -- Run Loop -------------------------------------------------------------
 
-    private void runLoop(WorldContext worldContext) {
+    private void runLoop(InitContext worldContext) {
         long tick = config.initialTick();
         long tickDurationNanos = 1_000_000_000L / tickRate;
         long startTimeNanos = System.nanoTime();
@@ -194,7 +194,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
 
             // Tick registered subsystems in dependency order
             try {
-                coordinator.tickAll(tick, deltaSeconds);
+                coordinator.tickAll(TickContext.of(tick, deltaSeconds, elapsedSeconds));
             } catch (DynamisTickException e) {
                 lastError = e.subsystemName() + ": " + e.getMessage();
                 LOG.log(System.Logger.Level.ERROR,

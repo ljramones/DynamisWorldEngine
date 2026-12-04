@@ -1,8 +1,10 @@
 package org.dynamisengine.worldengine.api;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
+
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the WorldEngine facade public API types.
@@ -116,9 +118,9 @@ class WorldEngineFacadeTest {
         public void shutdown(GameContext context) { shutdown = true; }
     }
 
-    /** Create a minimal WorldContext for testing (uses null-safe stubs). */
-    private static WorldContext stubWorldContext() {
-        // WorldContext requires non-null components — use mock-like approach
+    /** Create a minimal InitContext for testing (uses null-safe stubs). */
+    private static InitContext stubWorldContext() {
+        // InitContext requires non-null components — use mock-like approach
         // In the real test harness this would use real ECS/Session/Content stubs
         // For facade API tests, we only need the record to be constructable
         return null; // GameContext null-check test covers this

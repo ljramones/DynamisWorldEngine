@@ -1,13 +1,12 @@
 package org.dynamisengine.worldengine.api.lifecycle;
 
-import org.dynamisengine.worldengine.api.WorldContext;
-import org.dynamisengine.worldengine.api.config.WorldConfig;
-
 import java.nio.file.Path;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.worldengine.api.config.WorldConfig;
 
 public interface WorldBootstrapper {
 
-    WorldContext newGame(WorldConfig config);
+    InitContext newGame(WorldConfig config);
 
-    WorldContext loadGame(WorldConfig config, Path slotFile);
+    InitContext loadGame(WorldConfig config, Path slotFile);
 }

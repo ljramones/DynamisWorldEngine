@@ -1,5 +1,7 @@
 package org.dynamisengine.worldengine.api;
 
+import org.dynamisengine.core.lifecycle.WorldEngineState;
+
 /**
  * Programmatic control handle for a built but not-yet-running WorldEngine.
  *

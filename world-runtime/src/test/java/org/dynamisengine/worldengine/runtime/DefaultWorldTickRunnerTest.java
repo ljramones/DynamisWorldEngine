@@ -1,20 +1,24 @@
 package org.dynamisengine.worldengine.runtime;
 
-import org.dynamisengine.content.api.AssetManager;
-import org.dynamisengine.content.runtime.ContentRuntime;
-import org.dynamisengine.content.core.manifest.AssetManifestBuilder;
-import org.dynamisengine.ecs.core.DefaultWorld;
-import org.dynamisengine.scenegraph.core.DefaultSceneGraph;
-import org.dynamisengine.session.runtime.DefaultSessionManager;
-import org.dynamisengine.worldengine.api.WorldContext;
-import org.dynamisengine.worldengine.api.lifecycle.WorldProjector;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.Map;
+import org.dynamisengine.content.api.AssetManager;
+import org.dynamisengine.content.core.manifest.AssetManifestBuilder;
+import org.dynamisengine.content.runtime.ContentRuntime;
+import org.dynamisengine.core.config.DynamisConfig;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.ecs.api.world.World;
+import org.dynamisengine.ecs.core.DefaultWorld;
+import org.dynamisengine.scenegraph.api.SceneGraph;
+import org.dynamisengine.scenegraph.core.DefaultSceneGraph;
+import org.dynamisengine.session.api.SessionManager;
+import org.dynamisengine.session.runtime.DefaultSessionManager;
+import org.dynamisengine.worldengine.api.lifecycle.WorldProjector;
+import org.junit.jupiter.api.Test;
 
 class DefaultWorldTickRunnerTest {
 
@@ -22,7 +26,7 @@ class DefaultWorldTickRunnerTest {
     void tickLifecycleOrdering() {
         List<String> events = new ArrayList<>();
         var world = new DefaultWorld();
-        WorldContext ctx = createContext(world);
+        InitContext ctx = createContext(world);
 
         WorldProjector recorder = c -> events.add("project");
 
@@ -38,10 +42,10 @@ class DefaultWorldTickRunnerTest {
     void multipleTicksIncrementCorrectly() {
         List<Long> ticksSeen = new ArrayList<>();
         var world = new DefaultWorld();
-        WorldContext ctx = createContext(world);
+        InitContext ctx = createContext(world);
 
         // The projector captures the world's delta tick each time
-        WorldProjector recorder = c -> ticksSeen.add(c.world().delta().tick().tick());
+        WorldProjector recorder = c -> ticksSeen.add(c.service(World.class).delta().tick().tick());
         var runner = new DefaultWorldTickRunner(recorder);
 
         runner.runTick(ctx, 0L);
@@ -62,11 +66,12 @@ class DefaultWorldTickRunnerTest {
         assertThrows(NullPointerException.class, () -> runner.runTick(null, 0L));
     }
 
-    private static WorldContext createContext(DefaultWorld world) {
+    private static InitContext createContext(DefaultWorld world) {
         AssetManager assets = ContentRuntime.builder()
                 .manifest(new AssetManifestBuilder().build())
                 .build()
                 .assets();
-        return new WorldContext(assets, new DefaultSessionManager(), world, new DefaultSceneGraph());
+        return new InitContext(DynamisConfig.empty(), Map.of(AssetManager.class, assets,
+                SessionManager.class, new DefaultSessionManager(), World.class, world, SceneGraph.class, new DefaultSceneGraph()));
     }
 }

@@ -1,7 +1,7 @@
 package org.dynamisengine.worldengine.samples.render;
 
+import java.util.List;
 import org.dynamisengine.light.api.config.EngineConfig;
-import org.dynamisengine.light.api.error.EngineException;
 import org.dynamisengine.light.api.input.EngineInput;
 import org.dynamisengine.light.api.mesh.MeshUploadRequest;
 import org.dynamisengine.light.api.mesh.MeshUploadResult;
@@ -13,8 +13,6 @@ import org.dynamisengine.light.api.runtime.EngineRuntime;
 import org.dynamisengine.light.api.runtime.EngineStats;
 import org.dynamisengine.light.api.runtime.FrameHandle;
 import org.dynamisengine.light.api.scene.SceneDescriptor;
-
-import java.util.List;
 
 public final class FakeEngineRuntime implements EngineRuntime {
 

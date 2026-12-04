@@ -1,6 +1,7 @@
 package org.dynamisengine.worldengine.runtime.subsystem;
 
 import java.util.*;
+import org.dynamisengine.core.lifecycle.DynamisSubsystem;
 
 /**
  * Registry of engine subsystems with dependency-ordered resolution.
@@ -10,12 +11,12 @@ import java.util.*;
  */
 public final class SubsystemRegistry {
 
-    private final Map<String, WorldSubsystem> subsystems = new LinkedHashMap<>();
+    private final Map<String, DynamisSubsystem> subsystems = new LinkedHashMap<>();
 
     /** Register a subsystem. Throws if name already registered. */
-    public void register(WorldSubsystem subsystem) {
+    public void register(DynamisSubsystem subsystem) {
         Objects.requireNonNull(subsystem, "subsystem");
-        String name = subsystem.name();
+        String name = subsystem.subsystemName();
         if (subsystems.containsKey(name)) {
             throw new IllegalStateException("Subsystem already registered: " + name);
         }
@@ -23,7 +24,7 @@ public final class SubsystemRegistry {
     }
 
     /** Get a subsystem by name, or null if not registered. */
-    public WorldSubsystem get(String name) {
+    public DynamisSubsystem get(String name) {
         return subsystems.get(name);
     }
 
@@ -41,7 +42,7 @@ public final class SubsystemRegistry {
      * Returns subsystems in dependency order (dependencies first).
      * Throws if a dependency is missing or a cycle is detected.
      */
-    public List<WorldSubsystem> ordered() {
+    public List<DynamisSubsystem> ordered() {
         return topologicalSort();
     }
 
@@ -49,16 +50,16 @@ public final class SubsystemRegistry {
      * Returns subsystems in reverse dependency order (dependents first).
      * Used for shutdown sequencing.
      */
-    public List<WorldSubsystem> reverseOrdered() {
-        List<WorldSubsystem> ordered = topologicalSort();
-        List<WorldSubsystem> reversed = new ArrayList<>(ordered);
+    public List<DynamisSubsystem> reverseOrdered() {
+        List<DynamisSubsystem> ordered = topologicalSort();
+        List<DynamisSubsystem> reversed = new ArrayList<>(ordered);
         Collections.reverse(reversed);
         return reversed;
     }
 
     // -- Topological sort (Kahn's algorithm) ----------------------------------
 
-    private List<WorldSubsystem> topologicalSort() {
+    private List<DynamisSubsystem> topologicalSort() {
         // Build adjacency: for each subsystem, which others depend on it?
         Map<String, Set<String>> dependents = new LinkedHashMap<>();
         Map<String, Integer> inDegree = new LinkedHashMap<>();
@@ -68,15 +69,15 @@ public final class SubsystemRegistry {
             inDegree.put(name, 0);
         }
 
-        for (WorldSubsystem sub : subsystems.values()) {
+        for (DynamisSubsystem sub : subsystems.values()) {
             for (String dep : sub.dependencies()) {
                 if (!subsystems.containsKey(dep)) {
                     throw new IllegalStateException(
-                            "Subsystem '" + sub.name() + "' depends on '" + dep +
+                            "Subsystem '" + sub.subsystemName() + "' depends on '" + dep +
                             "' which is not registered");
                 }
-                dependents.get(dep).add(sub.name());
-                inDegree.merge(sub.name(), 1, Integer::sum);
+                dependents.get(dep).add(sub.subsystemName());
+                inDegree.merge(sub.subsystemName(), 1, Integer::sum);
             }
         }
 
@@ -88,7 +89,7 @@ public final class SubsystemRegistry {
             }
         }
 
-        List<WorldSubsystem> result = new ArrayList<>();
+        List<DynamisSubsystem> result = new ArrayList<>();
         while (!queue.isEmpty()) {
             String current = queue.poll();
             result.add(subsystems.get(current));
@@ -105,7 +106,7 @@ public final class SubsystemRegistry {
             throw new IllegalStateException(
                     "Dependency cycle detected among subsystems. Registered: " +
                     subsystems.keySet() + ", resolved: " +
-                    result.stream().map(WorldSubsystem::name).toList());
+                    result.stream().map(DynamisSubsystem::subsystemName).toList());
         }
 
         return result;

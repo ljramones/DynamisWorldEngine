@@ -1,25 +1,26 @@
 package org.dynamisengine.worldengine.api;
 
-import org.dynamisengine.ecs.api.world.World;
-import org.dynamisengine.scenegraph.api.SceneGraph;
-import org.dynamisengine.worldengine.api.telemetry.WorldTelemetrySnapshot;
-
 import java.util.Objects;
 import java.util.function.Supplier;
+import org.dynamisengine.core.lifecycle.InitContext;
+import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.WorldTelemetrySnapshot;
+import org.dynamisengine.ecs.api.world.World;
+import org.dynamisengine.scenegraph.api.SceneGraph;
 
 /**
  * The facade-level context passed to {@link WorldApplication} lifecycle hooks.
  *
- * Wraps the core {@link WorldContext} (assets, session, world, sceneGraph) and
+ * Wraps the core {@link InitContext} (assets, session, world, sceneGraph) and
  * adds timing and engine state information that game developers need.
  *
  * <h2>Naming Convention</h2>
  * <ul>
- *   <li>{@link WorldContext} — core orchestration context (lean, internal-facing)</li>
+ *   <li>{@link InitContext} — core orchestration context (lean, internal-facing)</li>
  *   <li>{@link GameContext} — facade-level context for game developers (enriched)</li>
  * </ul>
  *
- * Game developers use {@code GameContext}. Engine internals use {@code WorldContext}.
+ * Game developers use {@code GameContext}. Engine internals use {@code InitContext}.
  * There is no ambiguity.
  *
  * @param world          the core world context (assets, session, ECS world, scene graph)
@@ -28,7 +29,7 @@ import java.util.function.Supplier;
  * @param engineState    current lifecycle state
  */
 public record GameContext(
-        WorldContext world,
+        InitContext world,
         long tick,
         double elapsedSeconds,
         WorldEngineState engineState,
@@ -55,11 +56,11 @@ public record GameContext(
 
     /** Convenience: direct access to the ECS world. */
     public World ecsWorld() {
-        return world.world();
+        return world.service(World.class);
     }
 
     /** Convenience: direct access to the scene graph. */
     public SceneGraph sceneGraph() {
-        return world.sceneGraph();
+        return world.service(SceneGraph.class);
     }
 }
