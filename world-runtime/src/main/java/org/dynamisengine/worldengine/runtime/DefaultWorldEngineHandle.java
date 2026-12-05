@@ -9,7 +9,7 @@ import org.dynamisengine.core.lifecycle.InitContext;
 import org.dynamisengine.core.lifecycle.SubsystemHealth;
 import org.dynamisengine.core.lifecycle.SubsystemTelemetry;
 import org.dynamisengine.core.lifecycle.TickContext;
-import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.EngineState;
 import org.dynamisengine.core.lifecycle.WorldTelemetrySnapshot;
 import org.dynamisengine.worldengine.api.*;
 import org.dynamisengine.worldengine.api.config.WorldConfig;
@@ -41,7 +41,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
     private final int tickRate;
     private final boolean headless;
 
-    private volatile WorldEngineState state = WorldEngineState.CREATED;
+    private volatile EngineState state = EngineState.CREATED;
     private volatile GameContext gameContext;
     private volatile boolean stopRequested = false;
 
@@ -84,14 +84,14 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
 
     @Override
     public void start() {
-        if (state != WorldEngineState.CREATED) {
+        if (state != EngineState.CREATED) {
             throw new IllegalStateException(
                     "Cannot start from state " + state + " (expected CREATED)");
         }
 
         try {
             // -- INITIALIZING -------------------------------------------------
-            state = WorldEngineState.INITIALIZING;
+            state = EngineState.INITIALIZING;
             LOG.log(System.Logger.Level.INFO, "WorldEngine initializing...");
 
             // Bootstrap the world (creates InitContext with ECS, session, content, scene)
@@ -111,7 +111,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
             application.initialize(gameContext);
 
             // -- RUNNING ------------------------------------------------------
-            state = WorldEngineState.RUNNING;
+            state = EngineState.RUNNING;
             LOG.log(System.Logger.Level.INFO,
                     "WorldEngine running at {0}Hz (headless={1})", tickRate, headless);
 
@@ -120,11 +120,11 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
         } catch (DynamisInitException e) {
             LOG.log(System.Logger.Level.ERROR,
                     "Initialization failed ({0}): {1}", e.subsystemName(), e.getMessage());
-            state = WorldEngineState.FAULTED;
+            state = EngineState.FAULTED;
         } catch (Throwable t) {
             LOG.log(System.Logger.Level.ERROR,
                     "Unexpected error during startup: " + t.getMessage(), t);
-            state = WorldEngineState.FAULTED;
+            state = EngineState.FAULTED;
         } finally {
             shutdown();
         }
@@ -132,8 +132,8 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
 
     @Override
     public void pause() {
-        if (state == WorldEngineState.RUNNING) {
-            state = WorldEngineState.PAUSED;
+        if (state == EngineState.RUNNING) {
+            state = EngineState.PAUSED;
             LOG.log(System.Logger.Level.INFO, "WorldEngine paused");
             try {
                 application.onPause(gameContext);
@@ -145,8 +145,8 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
 
     @Override
     public void resume() {
-        if (state == WorldEngineState.PAUSED) {
-            state = WorldEngineState.RUNNING;
+        if (state == EngineState.PAUSED) {
+            state = EngineState.RUNNING;
             LOG.log(System.Logger.Level.INFO, "WorldEngine resumed");
             try {
                 application.onResume(gameContext);
@@ -162,7 +162,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
     }
 
     @Override
-    public WorldEngineState state() {
+    public EngineState state() {
         return state;
     }
 
@@ -179,7 +179,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
         long startTimeNanos = System.nanoTime();
         long previousTickNanos = startTimeNanos;
 
-        while (state == WorldEngineState.RUNNING && !stopRequested) {
+        while (state == EngineState.RUNNING && !stopRequested) {
             long tickStart = System.nanoTime();
 
             // Calculate delta
@@ -199,7 +199,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
                 lastError = e.subsystemName() + ": " + e.getMessage();
                 LOG.log(System.Logger.Level.ERROR,
                         "Non-recoverable subsystem tick error: " + e.getMessage());
-                state = WorldEngineState.FAULTED;
+                state = EngineState.FAULTED;
                 break;
             }
 
@@ -216,13 +216,13 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
                     LOG.log(System.Logger.Level.ERROR,
                             "Non-recoverable tick error ({0}, tick {1}): {2}",
                             e.subsystemName(), e.tickNumber(), e.getMessage());
-                    state = WorldEngineState.FAULTED;
+                    state = EngineState.FAULTED;
                     break;
                 }
             } catch (Throwable t) {
                 LOG.log(System.Logger.Level.ERROR,
                         "Uncaught exception in tick " + tick + ": " + t.getMessage(), t);
-                state = WorldEngineState.FAULTED;
+                state = EngineState.FAULTED;
                 break;
             }
 
@@ -232,7 +232,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
             } catch (Throwable t) {
                 LOG.log(System.Logger.Level.ERROR,
                         "Uncaught exception in application.update (tick " + tick + "): " + t.getMessage(), t);
-                state = WorldEngineState.FAULTED;
+                state = EngineState.FAULTED;
                 break;
             }
 
@@ -300,8 +300,8 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
     // -- Shutdown -------------------------------------------------------------
 
     private void shutdown() {
-        if (state == WorldEngineState.STOPPED) return;
-        state = WorldEngineState.STOPPING;
+        if (state == EngineState.STOPPED) return;
+        state = EngineState.STOPPING;
         LOG.log(System.Logger.Level.INFO, "WorldEngine shutting down...");
 
         // Call application shutdown
@@ -321,7 +321,7 @@ final class DefaultWorldEngineHandle implements WorldEngineHandle {
         coordinator.stopAll();
         coordinator.shutdownAll();
 
-        state = WorldEngineState.STOPPED;
+        state = EngineState.STOPPED;
         LOG.log(System.Logger.Level.INFO, "WorldEngine stopped.");
     }
 }

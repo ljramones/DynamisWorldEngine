@@ -82,6 +82,10 @@ Your Game
 
 Apache 2.0 — see [LICENSE](LICENSE) for details.
 
+## Debug integration
+
+The `dynamisdebug-bridge` module adapts subsystem telemetry into Layer 1 debug snapshots. Its `DebugBridge` coordinates frame capture, history and watchdog evaluation. Applications can depend on `org.dynamisengine.worldengine:dynamisdebug-bridge` to use the integration.
+
 ## Renderer integration
 
-The three renderer integration tests and the SceneGraph renderer adapter live in `world-samples-lightengine`. The default reactor runs the other `world-samples` tests. The opt-in `lightengine` Maven profile awaits the rewritten renderer’s API bundle. The integration will be updated against that bundle. Default builds and CI leave the profile inactive.
+The three renderer integration tests and the SceneGraph renderer adapter live in `world-samples-lightengine`. The default reactor runs the other `world-samples` tests. The renderer telemetry adapter and its tests live in `dynamisdebug-bridge-lightengine`. Both renderer modules use the opt-in `lightengine` Maven profile, which awaits the rewritten renderer’s API bundle. The integration will be updated against that bundle. Default builds and CI leave the profile inactive.

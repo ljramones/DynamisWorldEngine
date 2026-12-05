@@ -5,7 +5,7 @@
 
   <groupId>org.dynamisengine.worldengine</groupId>
   <artifactId>dynamis-worldengine-parent</artifactId>
-  <version>1.0.1-SNAPSHOT</version>
+  <version>1.0.2-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>DynamisWorldEngine Parent</name>
@@ -14,6 +14,7 @@
     <module>world-api</module>
     <module>world-runtime</module>
     <module>world-samples</module>
+    <module>dynamisdebug-bridge</module>
   </modules>
 
   <properties>
@@ -21,7 +22,8 @@
     <maven.compiler.parameters>true</maven.compiler.parameters>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.11.4</junit.version>
-    <dynamis.core.version>1.0.1</dynamis.core.version>
+    <dynamis.core.version>1.0.2</dynamis.core.version>
+    <dynamisdebug.version>1.0.1</dynamisdebug.version>
     <dynamisecs.version>1.0.0</dynamisecs.version>
     <dynamisscenegraph.version>1.0.0</dynamisscenegraph.version>
     <dynamissession.version>1.0.0</dynamissession.version>
@@ -136,6 +138,7 @@
       <id>lightengine</id>
       <modules>
         <module>world-samples-lightengine</module>
+        <module>dynamisdebug-bridge-lightengine</module>
       </modules>
     </profile>
   </profiles>

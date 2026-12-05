@@ -126,10 +126,10 @@ public final class WorldEngineBuilder {
 }
 ```
 
-## 2.4 WorldEngineState (enum)
+## 2.4 EngineState (DynamisCore enum)
 
 ```java
-public enum WorldEngineState {
+public enum EngineState {
     CREATED,        // Builder constructed, not yet initialized
     INITIALIZING,   // Subsystems starting up
     RUNNING,        // Tick loop active
@@ -150,7 +150,7 @@ public interface WorldEngineHandle {
     void pause();
     void resume();
     void stop();
-    WorldEngineState state();
+    EngineState state();
     WorldContext context();
 }
 ```
