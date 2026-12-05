@@ -3,7 +3,7 @@ package org.dynamisengine.worldengine.api;
 import java.util.Objects;
 import java.util.function.Supplier;
 import org.dynamisengine.core.lifecycle.InitContext;
-import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.EngineState;
 import org.dynamisengine.core.lifecycle.WorldTelemetrySnapshot;
 import org.dynamisengine.ecs.api.world.World;
 import org.dynamisengine.scenegraph.api.SceneGraph;
@@ -32,7 +32,7 @@ public record GameContext(
         InitContext world,
         long tick,
         double elapsedSeconds,
-        WorldEngineState engineState,
+        EngineState engineState,
         Runnable stopRequester,
         Supplier<WorldTelemetrySnapshot> telemetrySupplier) {
 

@@ -1,6 +1,6 @@
 package org.dynamisengine.worldengine.api;
 
-import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.EngineState;
 
 /**
  * Programmatic control handle for a built but not-yet-running WorldEngine.
@@ -26,7 +26,7 @@ public interface WorldEngineHandle {
     void stop();
 
     /** Current lifecycle state. Safe to call from any thread. */
-    WorldEngineState state();
+    EngineState state();
 
     /**
      * The game context. Only valid after RUNNING state is reached.

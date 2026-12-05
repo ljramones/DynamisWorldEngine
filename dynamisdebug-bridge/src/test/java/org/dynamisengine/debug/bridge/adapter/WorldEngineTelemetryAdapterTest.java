@@ -6,7 +6,7 @@ import java.util.Map;
 import org.dynamisengine.core.lifecycle.EngineTelemetry;
 import org.dynamisengine.core.lifecycle.SubsystemHealth;
 import org.dynamisengine.core.lifecycle.SubsystemTelemetry;
-import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.EngineState;
 import org.dynamisengine.core.lifecycle.WorldTelemetrySnapshot;
 import org.dynamisengine.debug.api.DebugCategory;
 import org.junit.jupiter.api.Test;
@@ -17,19 +17,19 @@ class WorldEngineTelemetryAdapterTest {
 
     @Test
     void everyLifecycleStateKeepsItsTextAndFlags() {
-        for (var state : WorldEngineState.values()) {
+        for (var state : EngineState.values()) {
             var engine = new EngineTelemetry(state, 7, 1, 2, 2, 2, 10, 100);
             var snapshot = adapter.adapt(new WorldTelemetrySnapshot(engine, Map.of(), null), 7);
-            assertEquals(state == WorldEngineState.RUNNING, snapshot.flags().get("running"));
-            assertEquals(state == WorldEngineState.PAUSED, snapshot.flags().get("paused"));
-            assertEquals(state == WorldEngineState.FAULTED, snapshot.flags().get("faulted"));
+            assertEquals(state == EngineState.RUNNING, snapshot.flags().get("running"));
+            assertEquals(state == EngineState.PAUSED, snapshot.flags().get("paused"));
+            assertEquals(state == EngineState.FAULTED, snapshot.flags().get("faulted"));
             assertTrue(snapshot.text().startsWith(state.name() + " |"));
         }
     }
 
     private WorldTelemetrySnapshot healthy() {
         return new WorldTelemetrySnapshot(
-                new EngineTelemetry(WorldEngineState.RUNNING, 1000, 30.5,
+                new EngineTelemetry(EngineState.RUNNING, 1000, 30.5,
                         16.5, 16.3, 18.2, 16.67, 60),
                 Map.of(
                         "Audio", SubsystemTelemetry.healthOnly(SubsystemHealth.healthy("Audio", 1000)),
@@ -69,7 +69,7 @@ class WorldEngineTelemetryAdapterTest {
     @Test
     void adaptWithDegradedSubsystem() {
         var snapshot = new WorldTelemetrySnapshot(
-                new EngineTelemetry(WorldEngineState.RUNNING, 500, 10.0,
+                new EngineTelemetry(EngineState.RUNNING, 500, 10.0,
                         15.0, 15.2, 20.0, 16.67, 60),
                 Map.of(
                         "Audio", SubsystemTelemetry.healthOnly(
@@ -89,7 +89,7 @@ class WorldEngineTelemetryAdapterTest {
     @Test
     void adaptFaultedEngine() {
         var snapshot = new WorldTelemetrySnapshot(
-                new EngineTelemetry(WorldEngineState.FAULTED, 100, 5.0,
+                new EngineTelemetry(EngineState.FAULTED, 100, 5.0,
                         0, 0, 0, 16.67, 60),
                 Map.of(
                         "Renderer", SubsystemTelemetry.healthOnly(
@@ -108,7 +108,7 @@ class WorldEngineTelemetryAdapterTest {
     @Test
     void adaptOverBudget() {
         var snapshot = new WorldTelemetrySnapshot(
-                new EngineTelemetry(WorldEngineState.RUNNING, 200, 5.0,
+                new EngineTelemetry(EngineState.RUNNING, 200, 5.0,
                         20.0, 19.0, 25.0, 16.67, 60),
                 Map.of(), null);
 
@@ -120,7 +120,7 @@ class WorldEngineTelemetryAdapterTest {
     @Test
     void adaptPausedState() {
         var snapshot = new WorldTelemetrySnapshot(
-                new EngineTelemetry(WorldEngineState.PAUSED, 300, 10.0,
+                new EngineTelemetry(EngineState.PAUSED, 300, 10.0,
                         0, 16.0, 18.0, 16.67, 60),
                 Map.of(), null);
 

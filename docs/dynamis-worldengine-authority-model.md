@@ -44,7 +44,7 @@ Status: PROPOSED — defines facade authority boundaries
 | "How does a world get created?" | Delegates to... | WorldBootstrapper |
 | "What happens each tick?" | Calls... | WorldTickRunner.runTick() |
 | "How do entities become visible?" | — | WorldProjector.project() |
-| "What's the engine state?" | WorldEngineState machine | — |
+| "What's the engine state?" | EngineState machine | — |
 | "What if init fails?" | Catches, reports, transitions | DynamisInitException |
 | "What if a tick fails?" | Catches, decides recovery | DynamisTickException |
 
@@ -79,7 +79,7 @@ Each subsystem
 | WorldEngineBuilder | DefaultWorldTickRunner |
 | WorldApplication | DefaultWorldProjector |
 | WorldContext (enriched) | Subsystem registry internals |
-| WorldEngineState | Dependency ordering logic |
+| EngineState | Dependency ordering logic |
 | Lifecycle hooks (init, update, shutdown) | Tick runner wiring |
 | Input/Audio/Timing access | Backend SPI details |
 | Good error messages | Raw exception chains |

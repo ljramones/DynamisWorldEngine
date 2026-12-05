@@ -14,6 +14,8 @@ DynamisWorldEngine is the runtime orchestrator and integration guide for composi
 - `world-api/`: orchestration contracts and lifecycle interfaces.
 - `world-runtime/`: default runtime bootstrap/tick/project implementations.
 - `world-samples/`: headless sample integrations and smoke tests.
+- `dynamisdebug-bridge/`: Layer 7 subsystem telemetry adapters and frame capture.
+- `dynamisdebug-bridge-lightengine/`: renderer telemetry adapter in the opt-in `lightengine` profile.
 - `docs/`: architecture and integration guidance.
 
 ## Build and Test

@@ -21,7 +21,7 @@ This document defines that facade layer. The goal is not to redesign the core �
 ┌──────────────────────────────────────────────────┐
 │  Developer-Facing Facade (NEW)                    │
 │  WorldEngine, WorldEngineBuilder, WorldApplication│
-│  WorldEngineState, enriched WorldContext           │
+│  EngineState, enriched WorldContext           │
 ├──────────────────────────────────────────────────┤
 │  Orchestration Core (EXISTS)                      │
 │  WorldBootstrapper, WorldTickRunner, WorldProjector│
@@ -64,7 +64,7 @@ These types do NOT need to be renamed, moved, or restructured. The facade wraps 
 | `WorldEngine` | world-api | Main entry point. Static `run()` and `builder()` methods. |
 | `WorldEngineBuilder` | world-api | Configuration path. Defaults to sane setup. Advanced users customize. |
 | `WorldApplication` | world-api | User-implemented game contract: initialize, update, shutdown. |
-| `WorldEngineState` | world-api | Lifecycle state enum: CREATED, INITIALIZING, RUNNING, PAUSED, FAULTED, STOPPING, STOPPED. |
+| `EngineState` | dynamis-core | Lifecycle state enum: CREATED, INITIALIZING, RUNNING, PAUSED, FAULTED, STOPPING, STOPPED. |
 
 ---
 
@@ -115,7 +115,7 @@ public record GameContext(
     WorldContext world,      // existing core context
     InputFrame input,        // current input snapshot
     TimingInfo timing,       // tick, delta, elapsed
-    WorldEngineState state   // current engine state
+    EngineState state   // current engine state
 ) {}
 
 // Option B: WorldContext gains optional service accessors via the facade
@@ -137,7 +137,7 @@ world-api/
 │   ├── WorldEngine.java           (NEW)
 │   ├── WorldEngineBuilder.java    (NEW)
 │   ├── WorldApplication.java      (NEW)
-│   ├── WorldEngineState.java      (NEW)
+│   ├── EngineState           (imported from DynamisCore)
 │   ├── config/
 │   │   └── WorldConfig.java       (exists)
 │   └── lifecycle/

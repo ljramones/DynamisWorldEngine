@@ -3,7 +3,7 @@ package org.dynamisengine.worldengine.api;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.dynamisengine.core.lifecycle.InitContext;
-import org.dynamisengine.core.lifecycle.WorldEngineState;
+import org.dynamisengine.core.lifecycle.EngineState;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Test;
  */
 class WorldEngineFacadeTest {
 
-    // -- WorldEngineState ----------------------------------------------------
+    // -- EngineState ----------------------------------------------------
 
     @Test
     void stateEnumHasAllExpectedValues() {
-        assertEquals(7, WorldEngineState.values().length);
-        assertNotNull(WorldEngineState.CREATED);
-        assertNotNull(WorldEngineState.INITIALIZING);
-        assertNotNull(WorldEngineState.RUNNING);
-        assertNotNull(WorldEngineState.PAUSED);
-        assertNotNull(WorldEngineState.FAULTED);
-        assertNotNull(WorldEngineState.STOPPING);
-        assertNotNull(WorldEngineState.STOPPED);
+        assertEquals(7, EngineState.values().length);
+        assertNotNull(EngineState.CREATED);
+        assertNotNull(EngineState.INITIALIZING);
+        assertNotNull(EngineState.RUNNING);
+        assertNotNull(EngineState.PAUSED);
+        assertNotNull(EngineState.FAULTED);
+        assertNotNull(EngineState.STOPPING);
+        assertNotNull(EngineState.STOPPED);
     }
 
     // -- WorldEngineBuilder --------------------------------------------------
@@ -85,7 +85,7 @@ class WorldEngineFacadeTest {
     @Test
     void gameContextRejectsNull() {
         assertThrows(NullPointerException.class,
-                () -> new GameContext(null, 0, 0.0, WorldEngineState.RUNNING, null, null));
+                () -> new GameContext(null, 0, 0.0, EngineState.RUNNING, null, null));
         assertThrows(NullPointerException.class,
                 () -> new GameContext(stubWorldContext(), 0, 0.0, null, null, null));
     }
