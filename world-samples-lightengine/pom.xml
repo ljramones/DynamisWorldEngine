@@ -30,13 +30,13 @@
     <dependency>
       <groupId>org.dynamisengine.assetpipeline</groupId>
       <artifactId>pipeline-api</artifactId>
-      <version>1.0.0</version>
+      <version>${dynamisassetpipeline.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.dynamisengine.assetpipeline</groupId>
       <artifactId>pipeline-core</artifactId>
-      <version>1.0.0</version>
+      <version>${dynamisassetpipeline.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

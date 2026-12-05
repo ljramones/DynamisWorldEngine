@@ -27,11 +27,17 @@
     <dynamisecs.version>1.0.0</dynamisecs.version>
     <dynamisscenegraph.version>1.0.0</dynamisscenegraph.version>
     <dynamissession.version>1.0.0</dynamissession.version>
-    <dynamiscontent.version>1.0.0</dynamiscontent.version>
+    <dynamiscontent.version>1.1.0-alpha.1</dynamiscontent.version>
+    <dynamisassetpipeline.version>1.1.0-alpha.1</dynamisassetpipeline.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>org.dynamisengine</groupId>
+        <artifactId>meshforge</artifactId>
+        <version>2.0.0-alpha.2</version>
+      </dependency>
       <dependency>
         <groupId>org.dynamisengine</groupId>
         <artifactId>dynamis-core</artifactId>

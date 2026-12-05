@@ -60,8 +60,13 @@ class ContentDigestDedupeTest {
                       "typeId": "mesh.mgi.v2",
                       "uri": "cooked/mesh/shared.mgi",
                       "digest": "%1$s"
+                    },
+                    {
+                      "id": "mesh/c",
+                      "typeId": "mesh.mgi.v2",
+                      "uri": "cooked/mesh/different.mgi",
+                      "digest": "%2$s"
                     }
-                    ,{"id":"mesh/c","typeId":"mesh.mgi.v2","uri":"cooked/mesh/different.mgi","digest":"%2$s"}
                   ]
                 }
                 """.formatted(cookResult.digest().hex(), other.digest().hex()));

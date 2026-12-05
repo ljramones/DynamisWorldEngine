@@ -35,7 +35,7 @@ class ContentDrivenRenderablesSpikeTest {
     private static final AssetId MAT_DEFAULT = AssetId.of("mat/default");
 
     @Test
-    void assetIdRenderableRefsShouldResolveToSingleInstanceBatchAndSyncToEngine() throws Exception {
+    void assetIdRenderableRefsShouldResolveToSingleInstanceBatchAndSyncToEngine(@TempDir Path directory) throws Exception {
         var cube = MeshPacker.pack(Pipelines.realtime(Meshes.cube(1)), Packers.realtime());
         byte[] bytes = MgiPackedMeshCodec.write(cube, new Aabbf(-1, -1, -1, 1, 1, 1));
         Files.write(directory.resolve("cube.mgi"), bytes);

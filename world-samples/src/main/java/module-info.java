@@ -6,7 +6,8 @@ module org.dynamisengine.worldengine.samples {
     requires org.dynamisengine.window.api;
     requires org.dynamisengine.window.test;
     requires org.dynamisengine.vectrix;
-    requires org.dynamisengine.content.api;
+    requires transitive org.dynamisengine.content.api;
+    requires transitive org.dynamisengine.meshforge;
     requires org.dynamisengine.content.core;
     requires org.dynamisengine.content.runtime;
     requires org.dynamisengine.input.api;
