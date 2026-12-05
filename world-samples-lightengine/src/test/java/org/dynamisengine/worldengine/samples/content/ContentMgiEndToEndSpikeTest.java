@@ -20,7 +20,7 @@ import org.dynamisengine.worldengine.samples.render.FakeEngineRuntime;
 import org.dynamisengine.worldengine.samples.render.SceneGraphToLightEngineAdapter;
 import org.junit.jupiter.api.Test;
 
-class ContentDmeshEndToEndSpikeTest {
+class ContentMgiEndToEndSpikeTest {
 
     private static final AssetId MESH_CUBE = AssetId.of("mesh/cube");
     private static final AssetId MAT_DEFAULT = AssetId.of("mat/default");
@@ -63,13 +63,13 @@ class ContentDmeshEndToEndSpikeTest {
                   "entries": [
                     {
                       "id": "mesh/cube",
-                      "typeId": "mesh.packed.dmesh.v0",
-                      "uri": "cooked/mesh/cube.dmesh",
-                      "dependencies": []
+                      "typeId": "mesh.mgi.v2",
+                      "uri": "cooked/mesh/cube.mgi",
+                      "digest": "%s"
                     }
                   ]
                 }
-                """);
+                """.formatted(cookResult.digest().hex()));
 
         var runtime = org.dynamisengine.content.runtime.ContentRuntime.builder()
                 .baseDir(tempDir)
@@ -92,7 +92,7 @@ class ContentDmeshEndToEndSpikeTest {
 
         resolveSystem.run(world);
 
-        int expectedMeshHandle = FakeMeshUploadService.deterministicMeshHandle(cookResult.contentHash64());
+        int expectedMeshHandle = 1;
         for (var entity : world.entities()) {
             ResolvedRenderable resolved = world.get(entity, ResolvedKeys.RESOLVED_RENDERABLE).orElseThrow();
             assertEquals(expectedMeshHandle, resolved.meshHandle());

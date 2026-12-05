@@ -14,10 +14,10 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class ContentDmeshHashDedupeTest {
+class ContentDigestDedupeTest {
 
     @Test
-    void uploaderShouldDedupeByHashAcrossDistinctMeshAssetIds() throws Exception {
+    void firstSeenHandlesAreSharedOnlyByMatchingManifestDigests() throws Exception {
         AssetId meshA = AssetId.of("mesh/a");
         AssetId meshB = AssetId.of("mesh/b");
         AssetId material = AssetId.of("mat/default");
@@ -39,6 +39,11 @@ class ContentDmeshHashDedupeTest {
                 tempDir.resolve("cooked")
         ));
 
+        Files.writeString(sourceObj, Files.readString(sourceObj).replace("v 1 0 0", "v 2 0 0"));
+        MeshCookResult other = new MeshCooker().cook(new MeshCookRequest(
+                "mesh/different", sourceObj, CookProfile.REALTIME_FAST, tempDir.resolve("cooked")));
+        org.junit.jupiter.api.Assertions.assertNotEquals(cookResult.digest(), other.digest());
+
         Path manifestPath = tempDir.resolve("manifest.json");
         Files.writeString(manifestPath, """
                 {
@@ -46,19 +51,20 @@ class ContentDmeshHashDedupeTest {
                   "entries": [
                     {
                       "id": "mesh/a",
-                      "typeId": "mesh.packed.dmesh.v0",
-                      "uri": "cooked/mesh/shared.dmesh",
-                      "dependencies": []
+                      "typeId": "mesh.mgi.v2",
+                      "uri": "cooked/mesh/shared.mgi",
+                      "digest": "%1$s"
                     },
                     {
                       "id": "mesh/b",
-                      "typeId": "mesh.packed.dmesh.v0",
-                      "uri": "cooked/mesh/shared.dmesh",
-                      "dependencies": []
+                      "typeId": "mesh.mgi.v2",
+                      "uri": "cooked/mesh/shared.mgi",
+                      "digest": "%1$s"
                     }
+                    ,{"id":"mesh/c","typeId":"mesh.mgi.v2","uri":"cooked/mesh/different.mgi","digest":"%2$s"}
                   ]
                 }
-                """);
+                """.formatted(cookResult.digest().hex(), other.digest().hex()));
 
         var runtime = org.dynamisengine.content.runtime.ContentRuntime.builder()
                 .baseDir(tempDir)
@@ -84,7 +90,9 @@ class ContentDmeshHashDedupeTest {
         assertEquals(resolvedA.meshHandle(), resolvedB.meshHandle());
         assertEquals(1, uploader.uploadCount());
 
-        int expectedHandle = FakeMeshUploadService.deterministicMeshHandle(cookResult.contentHash64());
-        assertEquals(expectedHandle, resolvedA.meshHandle());
+        assertEquals(1, resolvedA.meshHandle());
+        var different = resolver.resolve(new RenderableAssetRef(AssetId.of("mesh/c"), material));
+        assertEquals(2, different.meshHandle());
+        assertEquals(2, uploader.uploadCount());
     }
 }
