@@ -3,11 +3,6 @@ package org.dynamisengine.worldengine.samples.content;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.dynamisengine.content.api.id.AssetId;
-import org.dynamisengine.content.api.id.AssetType;
-import org.dynamisengine.content.api.id.AssetTypes;
-import org.dynamisengine.content.api.loader.AssetLoader;
-import org.dynamisengine.content.api.loader.AssetResolver;
-import org.dynamisengine.content.api.manifest.DmeshBlob;
 import org.dynamisengine.content.api.manifest.ManifestEntry;
 import org.dynamisengine.content.core.manifest.AssetManifestBuilder;
 import org.dynamisengine.content.runtime.ContentRuntime;
@@ -21,6 +16,18 @@ import org.dynamisengine.worldengine.samples.content.upload.FakeMeshUploadServic
 import org.dynamisengine.worldengine.samples.render.FakeEngineRuntime;
 import org.dynamisengine.worldengine.samples.render.SceneGraphToLightEngineAdapter;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.dynamisengine.content.core.loader.MgiMeshLoader;
+import org.dynamisengine.content.api.manifest.ContentDigest;
+import org.dynamisengine.meshforge.api.Meshes;
+import org.dynamisengine.meshforge.api.Packers;
+import org.dynamisengine.meshforge.api.Pipelines;
+import org.dynamisengine.meshforge.core.bounds.Aabbf;
+import org.dynamisengine.meshforge.mgi.MgiPackedMeshCodec;
+import org.dynamisengine.meshforge.pack.packer.MeshPacker;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 class ContentDrivenRenderablesSpikeTest {
 
@@ -28,12 +35,15 @@ class ContentDrivenRenderablesSpikeTest {
     private static final AssetId MAT_DEFAULT = AssetId.of("mat/default");
 
     @Test
-    void assetIdRenderableRefsShouldResolveToSingleInstanceBatchAndSyncToEngine() throws Exception {
+    void assetIdRenderableRefsShouldResolveToSingleInstanceBatchAndSyncToEngine(@TempDir Path directory) throws Exception {
+        var cube = MeshPacker.pack(Pipelines.realtime(Meshes.cube(1)), Packers.realtime());
+        byte[] bytes = MgiPackedMeshCodec.write(cube, new Aabbf(-1, -1, -1, 1, 1, 1));
+        Files.write(directory.resolve("cube.mgi"), bytes);
         ContentRuntime runtime = ContentRuntime.builder()
                 .manifest(new AssetManifestBuilder()
-                        .add(MESH_CUBE, AssetTypes.DMESH_BLOB.id(), "unused")
+                        .add(new ManifestEntry(MESH_CUBE, MgiMeshLoader.TYPE.id(), "cube.mgi", List.of(), ContentDigest.sha256(bytes)))
                         .build())
-                .loader(new TestDmeshLoader())
+                .registerDefaultLoaders(directory)
                 .build();
 
         FakeMeshUploadService uploader = new FakeMeshUploadService();
@@ -85,15 +95,4 @@ class ContentDrivenRenderablesSpikeTest {
         assertEquals(16, engine.lastUpdatedCols());
     }
 
-    private static final class TestDmeshLoader implements AssetLoader<DmeshBlob> {
-        @Override
-        public AssetType<DmeshBlob> type() {
-            return AssetTypes.DMESH_BLOB;
-        }
-
-        @Override
-        public DmeshBlob load(AssetId id, ManifestEntry entry, AssetResolver resolver) {
-            return new DmeshBlob(1, new byte[]{1, 2, 3}, 0x0000000100000000L);
-        }
-    }
 }
